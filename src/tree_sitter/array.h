@@ -6,8 +6,8 @@ extern "C" {
 #endif
 
 #include "./alloc.h"
+#include "./ts_assert.h"
 
-#include <assert.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -38,7 +38,7 @@ extern "C" {
 
 /// Get a pointer to the element at a given `index` in the array.
 #define array_get(self, _index) \
-  (assert((uint32_t)(_index) < (self)->size), &(self)->contents[_index])
+  (ts_assert((uint32_t)(_index) < (self)->size), &(self)->contents[_index])
 
 /// Get a pointer to the first element in the array.
 #define array_front(self) array_get(self, 0)
@@ -196,7 +196,7 @@ extern "C" {
 /// This is not what you're looking for, see `array_erase`.
 static inline void _array__erase(void* self_contents, uint32_t *size,
                                 size_t element_size, uint32_t index) {
-  assert(index < *size);
+  ts_assert(index < *size);
   char *contents = (char *)self_contents;
   memmove(contents + index * element_size, contents + (index + 1) * element_size,
           (*size - index - 1) * element_size);
@@ -260,7 +260,7 @@ static inline void *_array__splice(void *self_contents, uint32_t *size, uint32_t
   uint32_t new_size = *size + new_count - old_count;
   uint32_t old_end = index + old_count;
   uint32_t new_end = index + new_count;
-  assert(old_end <= *size);
+  ts_assert(old_end <= *size);
 
   void *new_contents = _array__reserve(self_contents, capacity, element_size, new_size);
 

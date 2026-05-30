@@ -15,17 +15,30 @@
 //! [Parser]: https://docs.rs/tree-sitter/*/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
-use tree_sitter::Language;
+// // 0.25 API
+// use tree_sitter::Language;
+//
+// extern "C" {
+//     fn tree_sitter_angular() -> Language;
+// }
+//
+// /// Get the tree-sitter [Language][] for this grammar.
+// ///
+// /// [Language]: https://docs.rs/tree-sitter/*/tree_sitter/struct.Language.html
+// pub fn language() -> Language {
+//     unsafe { tree_sitter_angular() }
+// }
 
-extern "C" {
-    fn tree_sitter_angular() -> Language;
+// 0.26 API
+use tree_sitter::Language;
+use tree_sitter_language::LanguageFn;
+
+unsafe extern "C" {
+    fn tree_sitter_angular() -> *const ();
 }
 
-/// Get the tree-sitter [Language][] for this grammar.
-///
-/// [Language]: https://docs.rs/tree-sitter/*/tree_sitter/struct.Language.html
 pub fn language() -> Language {
-    unsafe { tree_sitter_angular() }
+    unsafe { LanguageFn::from_raw(tree_sitter_angular) }.into()
 }
 
 /// The content of the [`node-types.json`][] file for this grammar.
